@@ -6,6 +6,8 @@
 依存関係：aiohttp, asyncio
 """
 
+from __future__ import annotations
+
 import asyncio
 import re
 from typing import TYPE_CHECKING
