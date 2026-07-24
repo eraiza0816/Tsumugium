@@ -113,7 +113,11 @@ def _apply_regex(segments: list[tuple[str, bool]], pattern: re.Pattern[str], rep
   return new_segments
 
 
-def preprocess_text(text: str, guild_id: int, conn: sqlite3.Connection, emoji_ja: dict[str, str], guild: discord.Guild | None, attachments: list[discord.Attachment], mentions: list[discord.Member] | None = None, author_id: int | None = None) -> tuple[str, list[tuple[int, int]], str | None]:
+def preprocess_text(
+  text: str, guild_id: int, conn: sqlite3.Connection, emoji_ja: dict[str, str],
+  guild: discord.Guild | None, attachments: list[discord.Attachment],
+  mentions: list[discord.Member] | None = None, author_id: int | None = None,
+) -> tuple[str, list[tuple[int, int]], str | None]:
   segments = [(text, False)]
   gid = str(guild_id)
   author_str = str(author_id) if author_id is not None else None
@@ -124,7 +128,7 @@ def preprocess_text(text: str, guild_id: int, conn: sqlite3.Connection, emoji_ja
       "SELECT sound_id FROM dict WHERE guild_id = ? AND word = ? AND sound_id IS NOT NULL AND full_match = 1 AND (trigger_user_id IS NULL OR trigger_user_id = ?) LIMIT 1", (gid, text, author_str)
     )
   else:
-    cur = conn.execute("SELECT sound_id FROM dict WHERE guild_id = ? AND word = ? AND sound_id IS NOT NULL AND full_match = 1 LIMIT 1", (gid, text))
+    cur = conn.execute("SELECT sound_id FROM dict WHERE guild_id = ? AND word = ? AND sound_id IS NOT NULL AND full_match = 1 AND trigger_user_id IS NULL LIMIT 1", (gid, text))
   row = cur.fetchone()
   if row:
     return text, [], row[0]
@@ -133,7 +137,7 @@ def preprocess_text(text: str, guild_id: int, conn: sqlite3.Connection, emoji_ja
   if author_str is not None:
     cur = conn.execute("SELECT word, sound_id FROM dict WHERE guild_id = ? AND sound_id IS NOT NULL AND full_match = 0 AND (trigger_user_id IS NULL OR trigger_user_id = ?)", (gid, author_str))
   else:
-    cur = conn.execute("SELECT word, sound_id FROM dict WHERE guild_id = ? AND sound_id IS NOT NULL AND full_match = 0", (gid,))
+    cur = conn.execute("SELECT word, sound_id FROM dict WHERE guild_id = ? AND sound_id IS NOT NULL AND full_match = 0 AND trigger_user_id IS NULL", (gid,))
   for word, sound_id in cur.fetchall():
     if word in text:
       return text, [], sound_id
