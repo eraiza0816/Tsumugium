@@ -292,7 +292,7 @@ async def join(ctx: discord.Interaction, change_channel: bool = False) -> None:
 async def leave(ctx: discord.Interaction) -> None:
   await ctx.response.defer()
   lang = server_config.get(ctx.guild.id, "Language")
-  if ctx.user.voice:
+  if ctx.user.voice and ctx.guild.voice_client:
     leaving_guilds.add(ctx.guild.id)
     await ctx.guild.voice_client.disconnect()
     await ctx.edit_original_response(embed=build_embed("leave.success", lang=lang))
