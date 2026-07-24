@@ -10,7 +10,7 @@
 
 import discord
 import json
-from messages import build_embed, get_desc, handle_os_error, handle_internal_error
+from messages import build_embed, get_desc
 from config import SPEAKERS_JSON
 from server_config import ServerConfig
 
@@ -40,7 +40,7 @@ class Setting:
       lang = self.server_config.get(ctx.guild.id, "Language")
       cfg = self.server_config.get_all(ctx.guild.id)
       embed = build_embed("setting.view", lang=lang)
-      def __lbl(k: str) -> str:
+      def _lbl(k: str) -> str:
         return get_desc(f"setting.view.labels.{k}", lang=lang)
       not_set = get_desc("setting.view.not_set", lang=lang)
       text_ch = ctx.guild.get_channel(cfg["TextTarget"])
@@ -241,5 +241,7 @@ class Setting:
     async def setting_error(ctx: discord.Interaction, error: discord.app_commands.AppCommandError) -> None:
       if isinstance(error, discord.app_commands.MissingPermissions):
         await ctx.response.send_message(embed=build_embed("setting.error.no_permission"), ephemeral=True)
+      else:
+        raise error
 
     self.tree.add_command(setting_group)

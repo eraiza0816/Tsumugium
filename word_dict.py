@@ -13,7 +13,7 @@ import json
 import sqlite3
 import unicodedata
 import discord
-from messages import build_embed, get_desc, handle_internal_error
+from messages import build_embed, get_desc
 from config import EMOJI_JA_JSON
 from dict_view import DictViewPaginator
 from server_config import ServerConfig
@@ -232,7 +232,12 @@ class DictManager:
     self._conn.execute("DELETE FROM dict WHERE guild_id = ? AND word = ?", (gid, word))
     self._conn.commit()
 
-  def preprocess_text(self, text: str, guild_id: int, guild: discord.Guild, attachments: list[discord.Attachment], mentions: list[discord.Member] | None = None, author_id: int | None = None) -> tuple[str, list[tuple[int, int]], str | None]:
+  def preprocess_text(
+    self, text: str, guild_id: int, guild: discord.Guild,
+    attachments: list[discord.Attachment],
+    mentions: list[discord.Member] | None = None,
+    author_id: int | None = None,
+  ) -> tuple[str, list[tuple[int, int]], str | None]:
     return swap.preprocess_text(text, guild_id, self._conn, self._emoji_ja, guild, attachments, mentions, author_id=author_id)
 
 
@@ -320,5 +325,7 @@ class WordDict:
     async def dict_error(ctx: discord.Interaction, error: discord.app_commands.AppCommandError) -> None:
       if isinstance(error, discord.app_commands.MissingPermissions):
         await ctx.response.send_message(embed=build_embed("dict.error.no_permission"), ephemeral=True)
+      else:
+        raise error
 
     self.tree.add_command(dict_group)

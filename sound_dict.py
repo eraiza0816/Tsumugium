@@ -12,7 +12,7 @@
 import sqlite3
 import discord
 import requests
-from messages import build_embed, get_desc, handle_internal_error
+from messages import build_embed, get_desc
 from word_dict import DictManager, _filter_entries
 from dict_view import DictViewPaginator
 from server_config import ServerConfig
@@ -117,7 +117,11 @@ class UpdateSoundBoards:
 
 
 class SoundDictView:
-  def __init__(self, client: discord.Client, tree: discord.app_commands.CommandTree, sound_dict: SoundDict, dict_manager: DictManager, server_config: ServerConfig, sound_boards: UpdateSoundBoards) -> None:
+  def __init__(
+    self, client: discord.Client, tree: discord.app_commands.CommandTree,
+    sound_dict: SoundDict, dict_manager: DictManager,
+    server_config: ServerConfig, sound_boards: UpdateSoundBoards,
+  ) -> None:
     self.client = client
     self.tree = tree
     self.sound_dict = sound_dict
@@ -242,5 +246,7 @@ class SoundDictView:
     async def sounddict_error(ctx: discord.Interaction, error: discord.app_commands.AppCommandError) -> None:
       if isinstance(error, discord.app_commands.MissingPermissions):
         await ctx.response.send_message(embed=build_embed("sounddict.error.no_permission"), ephemeral=True)
+      else:
+        raise error
 
     self.tree.add_command(sounddict_group)
